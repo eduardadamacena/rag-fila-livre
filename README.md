@@ -145,6 +145,8 @@ fila-livre-rag/
 │   ├── config.py               ← lê o .env
 │   ├── templates/              ← páginas HTML (login, chat, admin)
 │   └── static/                 ← CSS, JavaScript, ícones e fonte Inter
+├── docs/
+│   └── fluxo-rag.svg           ← diagrama do fluxo do RAG (usado neste README)
 ├── data/
 │   ├── documentos/             ← COLOQUE OS PDFs AQUI
 │   ├── chroma_db/              ← banco vetorial (criado sozinho)
@@ -158,6 +160,10 @@ fila-livre-rag/
 ```
 
 ## 6. Como o RAG funciona aqui
+
+![Fluxo do RAG: fase de ingestão e fase de consulta](docs/fluxo-rag.svg)
+
+As duas fases se encontram no ChromaDB: a ingestão grava os vetores ali e a consulta busca neles. Por isso a pergunta passa pelo mesmo bge-m3 que os documentos.
 
 **Ingestão** (quando um documento é enviado ou sincronizado), em `app/rag.py`:
 

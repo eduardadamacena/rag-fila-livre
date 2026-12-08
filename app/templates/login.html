@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_icones.html" import i %}
+{% block titulo %}{{ "Criar conta" if aba == "cadastro" else "Entrar" }}{% endblock %}
+{% block classe_body %}pagina-login{% endblock %}
+
+{% block conteudo %}
+<div class="login">
+  <section class="login-marca">
+    <div class="marca marca-clara">
+      <span class="marca-icone">{{ i("aviao", 22) }}</span>
+      <span class="marca-texto"><strong>{{ nome_sistema }}</strong><small>Assistente interno</small></span>
+    </div>
+
+    <div class="login-chamada">
+      <h1>Tire dúvidas do trabalho em segundos.</h1>
+      <p>Pergunte sobre normas, procedimentos e regras da empresa. As respostas vêm dos documentos oficiais e sempre mostram de onde saiu cada informação.</p>
+      <ul class="login-vantagens">
+        <li><span>{{ i("marcador") }}</span>Respostas com a fonte de cada informação</li>
+        <li><span>{{ i("livro") }}</span>Base de conhecimento mantida pelo administrador</li>
+        <li><span>{{ i("servidor") }}</span>Roda no seu computador, sem enviar dados para fora</li>
+      </ul>
+    </div>
+
+    <svg class="login-rota" viewBox="0 0 520 220" aria-hidden="true">
+      <path d="M8 200 C 140 40, 330 20, 470 92" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+      <circle cx="8" cy="200" r="6" fill="currentColor"/>
+      <circle cx="8" cy="200" r="14" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+      <g transform="translate(470 92) rotate(38) translate(-16 -16)">
+        <use href="/static/img/icones.svg#aviao" width="32" height="32"/>
+      </g>
+    </svg>
+
+    <p class="login-rodape">© {{ ano }} {{ nome_sistema }} · uso interno</p>
+  </section>
+
+  <main class="login-area">
+    <div class="login-cartao">
+      <div class="marca so-celular">
+        <span class="marca-icone">{{ i("aviao", 20) }}</span>
+        <span class="marca-texto"><strong>{{ nome_sistema }}</strong><small>Assistente interno</small></span>
+      </div>
+
+      <div class="abas" role="tablist" aria-label="Acesso">
+        <button type="button" role="tab" id="aba-entrar" data-aba="entrar" aria-controls="form-entrar" aria-selected="{{ 'true' if aba == 'entrar' else 'false' }}">Entrar</button>
+        <button type="button" role="tab" id="aba-cadastro" data-aba="cadastro" aria-controls="form-cadastro" aria-selected="{{ 'true' if aba == 'cadastro' else 'false' }}">Criar conta</button>
+      </div>
+
+      {% if erros %}
+      <div class="alerta alerta-erro" role="alert">
+        {{ i("alerta") }}
+        <div>{% for erro in erros %}<p>{{ erro }}</p>{% endfor %}</div>
+      </div>
+      {% endif %}
+
+      <form id="form-entrar" class="formulario" method="post" action="/login" role="tabpanel" aria-labelledby="aba-entrar" {% if aba != "entrar" %}hidden{% endif %}>
+        <div class="formulario-cabecalho">
+          <h2>Bem-vindo de volta</h2>
+          <p>Entre com seu usuário e senha.</p>
+        </div>
+        <div class="campo">
+          <label for="login-usuario">Usuário</label>
+          <div class="campo-entrada">
+            {{ i("usuario") }}
+            <input id="login-usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ valores.usuario or '' }}">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <div class="campo-entrada">
+            {{ i("cadeado") }}
+            <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+            <button type="button" class="mostrar-senha" aria-label="Mostrar senha" data-alvo="login-senha">{{ i("olho") }}</button>
+          </div>
+        </div>
+        <button type="submit" class="botao botao-primario botao-grande">Entrar</button>
+        <p class="formulario-rodape">Ainda não tem conta? <a href="/login?aba=cadastro" data-ir-aba="cadastro">Criar conta</a></p>
+      </form>
+
+      <form id="form-cadastro" class="formulario" method="post" action="/cadastro" role="tabpanel" aria-labelledby="aba-cadastro" {% if aba != "cadastro" %}hidden{% endif %}>
+        <div class="formulario-cabecalho">
+          <h2>Criar conta</h2>
+          <p>Leva menos de um minuto. Novas contas entram com acesso de funcionário.</p>
+        </div>
+        <div class="campo">
+          <label for="cad-nome">Nome completo</label>
+          <div class="campo-entrada">
+            {{ i("usuario") }}
+            <input id="cad-nome" name="nome" autocomplete="name" required maxlength="80" value="{{ valores.nome or '' }}">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="cad-usuario">Usuário</label>
+          <div class="campo-entrada">
+            <span class="campo-prefixo">@</span>
+            <input id="cad-usuario" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" aria-describedby="dica-usuario" value="{{ valores.usuario_cadastro or '' }}">
+          </div>
+          <small id="dica-usuario" class="campo-dica">Letras sem acento, números, ponto, hífen ou sublinhado.</small>
+        </div>
+        <div class="campos-lado">
+          <div class="campo">
+            <label for="cad-senha">Senha</label>
+            <div class="campo-entrada">
+              {{ i("cadeado") }}
+              <input id="cad-senha" name="senha" type="password" autocomplete="new-password" required minlength="6">
+              <button type="button" class="mostrar-senha" aria-label="Mostrar senha" data-alvo="cad-senha">{{ i("olho") }}</button>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="cad-confirmacao">Confirmar senha</label>
+            <div class="campo-entrada">
+              {{ i("cadeado") }}
+              <input id="cad-confirmacao" name="confirmacao" type="password" autocomplete="new-password" required minlength="6">
+            </div>
+          </div>
+        </div>
+        <small class="campo-dica">Mínimo de 6 caracteres.</small>
+        <button type="submit" class="botao botao-primario botao-grande">Criar conta</button>
+        <p class="formulario-rodape">Já tem conta? <a href="/login" data-ir-aba="entrar">Entrar</a></p>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/js/login.js"></script>{% endblock %}

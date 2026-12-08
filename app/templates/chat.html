@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_icones.html" import i %}
+{% block titulo %}Assistente{% endblock %}
+{% block classe_body %}pagina-app{% endblock %}
+
+{% block conteudo %}
+<div class="app">
+  <aside class="lateral" id="lateral" aria-label="Menu">
+    <div class="lateral-topo">
+      <a class="marca" href="/chat">
+        <span class="marca-icone">{{ i("aviao", 20) }}</span>
+        <span class="marca-texto"><strong>{{ nome_sistema }}</strong><small>Assistente interno</small></span>
+      </a>
+      <button type="button" class="botao-icone so-celular" data-fechar-lateral aria-label="Fechar menu">{{ i("fechar") }}</button>
+    </div>
+
+    <button type="button" class="botao botao-contorno botao-bloco" id="nova-conversa">{{ i("mais", 16) }} Nova conversa</button>
+
+    {% if usuario.e_admin %}
+    <a class="link-destaque" href="/admin">
+      {{ i("painel") }}
+      <span><strong>Painel do administrador</strong><small>Documentos, usuários e status</small></span>
+    </a>
+    {% endif %}
+
+    <nav class="historico" id="historico" aria-label="Conversas anteriores">
+      <p class="historico-vazio">Suas conversas aparecem aqui.</p>
+    </nav>
+
+    <div class="perfil">
+      <span class="avatar">{{ usuario.iniciais }}</span>
+      <span class="perfil-texto">
+        <strong>{{ usuario.nome }}</strong>
+        <small>{{ "Administrador" if usuario.e_admin else "Funcionário" }} · @{{ usuario.usuario }}</small>
+      </span>
+      <form method="post" action="/sair">
+        <button type="submit" class="botao-icone" aria-label="Sair" title="Sair">{{ i("sair") }}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="fundo-lateral" data-fechar-lateral hidden></div>
+
+  <main class="principal principal-chat">
+    <header class="topo">
+      <button type="button" class="botao-icone so-celular" id="abrir-lateral" aria-label="Abrir menu">{{ i("menu") }}</button>
+      <h1 id="titulo-conversa">Nova conversa</h1>
+      <span class="status-base">
+        {% if ultima_atualizacao %}
+          <span class="ponto ponto-ok"></span><span class="some-celular">Base de conhecimento atualizada em</span><time data-data="{{ ultima_atualizacao }}">{{ ultima_atualizacao[:10] }}</time>
+        {% else %}
+          <span class="ponto ponto-aviso"></span>Base de conhecimento vazia
+        {% endif %}
+      </span>
+    </header>
+
+    <div class="mensagens" id="mensagens" aria-live="polite">
+      <div class="mensagens-conteudo" id="lista-mensagens">
+        <div class="boas-vindas" id="boas-vindas">
+          <span class="boas-vindas-icone">{{ i("aviao", 28) }}</span>
+          <h2>Olá, {{ usuario.primeiro_nome }}! Como posso ajudar?</h2>
+          <p>Pergunte sobre normas, procedimentos e regras da empresa. Eu respondo com base nos documentos oficiais e mostro de onde veio cada informação.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="compositor">
+      <form id="form-pergunta" class="compositor-caixa">
+        <label for="pergunta" class="sr-only">Sua pergunta</label>
+        <textarea id="pergunta" rows="1" maxlength="2000" placeholder="Pergunte sobre normas, bagagem, embarque…" required></textarea>
+        <button type="submit" class="botao-enviar" id="botao-enviar" aria-label="Enviar pergunta">{{ i("enviar") }}</button>
+      </form>
+      <p class="compositor-aviso"><span class="some-celular">Enter envia · Shift + Enter quebra a linha · </span>Confira sempre a fonte das respostas.</p>
+    </div>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/comum.js"></script>
+<script src="/static/js/chat.js"></script>
+{% endblock %}

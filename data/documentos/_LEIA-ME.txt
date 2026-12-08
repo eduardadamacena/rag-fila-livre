@@ -1,0 +1,29 @@
+PASTA DOS DOCUMENTOS DO RAG
+===========================
+
+Os PDFs (e também arquivos .txt e .md) que o assistente usa para responder ficam aqui.
+
+Há dois jeitos de colocar documentos:
+
+1) Pelo painel do administrador (mais fácil)
+   Entre como admin, clique em "Enviar documentos", escolha os arquivos e a coleção.
+   O sistema salva o arquivo nesta pasta e indexa sozinho.
+
+2) Copiando direto para esta pasta
+   Cada subpasta vira uma "coleção". Exemplo:
+
+     data/documentos/
+       Normas ANAC/
+         bagagem.pdf
+         embarque.pdf
+       Politicas internas/
+         regras_da_companhia.pdf
+       manual_fila_livre.pdf      <- arquivos soltos aqui entram na coleção "Geral"
+
+   Depois clique em "Sincronizar pasta" no painel, ou rode no terminal:
+     python scripts/indexar_pasta.py
+
+Observações
+- Arquivos e pastas que começam com "_" ou "." são ignorados (como este LEIA-ME).
+- PDF escaneado (só imagem) não tem texto para ler. Passe por um OCR antes.
+- Se apagar um arquivo daqui, clique em "Sincronizar pasta" para tirá-lo da base.

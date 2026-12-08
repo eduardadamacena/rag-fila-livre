@@ -1,0 +1,18 @@
+# Ambiente virtual e cache do Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Configuração local
+.env
+
+# Dados gerados pelo sistema (banco, vetores, chave das sessões)
+data/app.db
+data/app.db-*
+data/chroma_db/
+data/.chave_sessao
+
+# PDFs da empresa (tire esta linha se quiser versionar os documentos)
+data/documentos/*
+!data/documentos/_LEIA-ME.txt

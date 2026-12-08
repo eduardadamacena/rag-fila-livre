@@ -1,0 +1,22 @@
+# Assistente Fila Livre · dependências Python
+# Instale com:  pip install -r requirements.txt   (Python 3.11 ou 3.12 recomendado)
+# O Ollama NÃO é um pacote Python: instale em https://ollama.com/download
+
+# Aplicação web
+fastapi==0.165.2
+uvicorn==0.56.0
+jinja2==3.1.6
+python-multipart==0.0.34
+itsdangerous==2.2.0
+python-dotenv==1.2.4
+httpx==0.29.0
+
+# Leitura de PDF
+pypdf==7.3.1
+
+# RAG: LlamaIndex + ChromaDB + Ollama (bge-m3 e LLM)
+chromadb==1.5.9
+llama-index-core==0.14.26
+llama-index-vector-stores-chroma==0.7.0
+llama-index-embeddings-ollama==0.11.0
+llama-index-llms-ollama==0.12.0

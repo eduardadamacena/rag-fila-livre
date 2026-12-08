@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "_icones.html" import i %}
+{% block titulo %}Painel do administrador{% endblock %}
+{% block classe_body %}pagina-app{% endblock %}
+
+{% block conteudo %}
+<div class="app">
+  <aside class="lateral lateral-escura" id="lateral" aria-label="Menu do administrador">
+    <div class="lateral-topo">
+      <a class="marca marca-clara" href="/admin">
+        <span class="marca-icone">{{ i("aviao", 20) }}</span>
+        <span class="marca-texto"><strong>{{ nome_sistema }}</strong><small>Administração</small></span>
+      </a>
+      <button type="button" class="botao-icone so-celular" data-fechar-lateral aria-label="Fechar menu">{{ i("fechar") }}</button>
+    </div>
+
+    <nav class="menu-admin" aria-label="Seções">
+      <a href="#documentos" data-secao="documentos">{{ i("livro") }} Base de conhecimento</a>
+      <a href="#usuarios" data-secao="usuarios">{{ i("usuarios") }} Usuários</a>
+      <a href="#sem-resposta" data-secao="sem-resposta">{{ i("pergunta") }} Perguntas sem resposta <span class="contador" id="contador-sem-resposta" hidden></span></a>
+      <a href="#configuracoes" data-secao="configuracoes">{{ i("ajustes") }} Configurações</a>
+    </nav>
+
+    <a class="botao botao-claro botao-bloco" href="/chat">{{ i("chat", 16) }} Abrir o chat</a>
+
+    <div class="perfil">
+      <span class="avatar">{{ usuario.iniciais }}</span>
+      <span class="perfil-texto">
+        <strong>{{ usuario.nome }}</strong>
+        <small>@{{ usuario.usuario }}</small>
+      </span>
+      <form method="post" action="/sair">
+        <button type="submit" class="botao-icone" aria-label="Sair" title="Sair">{{ i("sair") }}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="fundo-lateral" data-fechar-lateral hidden></div>
+
+  <main class="principal principal-admin">
+    <header class="topo so-celular">
+      <button type="button" class="botao-icone" id="abrir-lateral" aria-label="Abrir menu">{{ i("menu") }}</button>
+      <h1>Administração</h1>
+    </header>
+
+    <!-- Base de conhecimento -->
+    <section class="secao" id="secao-documentos" data-secao-conteudo="documentos">
+      <div class="secao-cabecalho">
+        <div>
+          <h1>Base de conhecimento</h1>
+          <p>Documentos que o assistente usa para responder. Os funcionários não veem esta página.</p>
+        </div>
+        <div class="acoes">
+          <button type="button" class="botao botao-contorno" id="botao-sincronizar">{{ i("pasta", 16) }} Sincronizar pasta</button>
+          <button type="button" class="botao botao-primario" id="botao-abrir-envio">{{ i("upload", 16) }} Enviar documentos</button>
+        </div>
+      </div>
+
+      <div class="resumo" id="resumo">
+        <div class="resumo-item"><span>Documentos</span><strong data-resumo="documentos">–</strong></div>
+        <div class="resumo-item"><span>Indexados</span><strong data-resumo="indexados">–</strong></div>
+        <div class="resumo-item"><span>Trechos no ChromaDB</span><strong data-resumo="trechos">–</strong></div>
+        <div class="resumo-item"><span>Com erro</span><strong data-resumo="com_erro">–</strong></div>
+      </div>
+
+      <div class="filtros">
+        <div class="busca">
+          {{ i("busca", 16) }}
+          <label for="busca-documentos" class="sr-only">Buscar documento</label>
+          <input id="busca-documentos" type="search" placeholder="Buscar documento…">
+        </div>
+        <div class="chips" id="chips-colecoes"></div>
+      </div>
+
+      <div class="tabela-caixa">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Coleção</th>
+              <th>Atualizado</th>
+              <th>Status</th>
+              <th class="direita">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-documentos">
+            <tr><td colspan="5" class="tabela-vazia">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="dica">
+        {{ i("pasta", 16) }}
+        <span>Você também pode copiar arquivos direto para a pasta <code>data/documentos</code> (cada subpasta vira uma coleção) e clicar em <strong>Sincronizar pasta</strong>.</span>
+      </p>
+    </section>
+
+    <!-- Usuários -->
+    <section class="secao" id="secao-usuarios" data-secao-conteudo="usuarios" hidden>
+      <div class="secao-cabecalho">
+        <div>
+          <h1>Usuários</h1>
+          <p>Contas criadas pela tela de cadastro entram como funcionário. Existe um único administrador.</p>
+        </div>
+      </div>
+      <div class="tabela-caixa">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Usuário</th>
+              <th>Perfil</th>
+              <th>Criado em</th>
+              <th>Perguntas</th>
+              <th>Situação</th>
+              <th class="direita">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-usuarios">
+            <tr><td colspan="7" class="tabela-vazia">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Perguntas sem resposta -->
+    <section class="secao" id="secao-sem-resposta" data-secao-conteudo="sem-resposta" hidden>
+      <div class="secao-cabecalho">
+        <div>
+          <h1>Perguntas sem resposta</h1>
+          <p>Perguntas em que o assistente não encontrou a informação. Elas mostram quais documentos estão faltando na base.</p>
+        </div>
+      </div>
+      <div class="lista-cartoes" id="lista-sem-resposta"></div>
+    </section>
+
+    <!-- Configurações -->
+    <section class="secao" id="secao-configuracoes" data-secao-conteudo="configuracoes" hidden>
+      <div class="secao-cabecalho">
+        <div>
+          <h1>Configurações</h1>
+          <p>Status do Ollama e parâmetros do pipeline RAG. Para mudar algum valor, edite o arquivo <code>.env</code> e reinicie o sistema.</p>
+        </div>
+        <div class="acoes">
+          <button type="button" class="botao botao-contorno" id="botao-atualizar-status">{{ i("atualizar", 16) }} Atualizar</button>
+        </div>
+      </div>
+      <div class="grade-cartoes">
+        <div class="cartao">
+          <h2>{{ i("servidor", 18) }} Ollama</h2>
+          <div id="status-ollama" class="status-lista"><p class="texto-suave">Verificando…</p></div>
+        </div>
+        <div class="cartao">
+          <h2>{{ i("camadas", 18) }} Pipeline RAG</h2>
+          <dl class="definicoes" id="lista-configuracao"></dl>
+        </div>
+        <div class="cartao">
+          <h2>{{ i("banco", 18) }} Manutenção</h2>
+          <p class="texto-suave">Use <strong>Reindexar tudo</strong> depois de trocar o modelo de embedding ou o tamanho dos chunks no <code>.env</code>. O banco vetorial é apagado e todos os documentos são processados de novo.</p>
+          <button type="button" class="botao botao-contorno" id="botao-reindexar-tudo">{{ i("atualizar", 16) }} Reindexar tudo</button>
+          <p class="texto-suave pequeno">Pasta dos documentos: <code id="pasta-documentos">data/documentos</code></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="dialogo" id="dialogo-envio">
+  <form method="dialog" class="dialogo-corpo" id="form-envio">
+    <div class="dialogo-cabecalho">
+      <h2>Enviar documentos</h2>
+      <button type="button" class="botao-icone" data-fechar-dialogo aria-label="Fechar">{{ i("fechar") }}</button>
+    </div>
+    <button type="button" class="zona-envio" id="zona-envio">
+      {{ i("upload", 28) }}
+      <strong>Arraste os arquivos aqui</strong>
+      <span>ou clique para escolher (PDF, TXT ou MD)</span>
+    </button>
+    <input id="entrada-arquivos" type="file" accept=".pdf,.txt,.md" multiple hidden>
+    <ul class="arquivos-escolhidos" id="arquivos-escolhidos"></ul>
+    <div class="campo">
+      <label for="campo-colecao">Coleção</label>
+      <input id="campo-colecao" list="lista-colecoes" placeholder="Ex.: Normas ANAC, Políticas internas, Manuais" maxlength="60">
+      <datalist id="lista-colecoes"></datalist>
+      <small class="campo-dica">Agrupa os documentos. Em branco, vai para "Geral".</small>
+    </div>
+    <div class="dialogo-acoes">
+      <button type="button" class="botao botao-contorno" data-fechar-dialogo>Cancelar</button>
+      <button type="submit" class="botao botao-primario" id="botao-confirmar-envio" disabled>{{ i("upload", 16) }} Enviar e indexar</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="entrada-substituir" accept=".pdf,.txt,.md" hidden>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/comum.js"></script>
+<script src="/static/js/admin.js"></script>
+{% endblock %}
